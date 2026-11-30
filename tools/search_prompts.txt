@@ -1,0 +1,25 @@
+# Target Search Prompts (Client List - Piyush / Rob)
+# Format: prompt | primary landing page | related pages
+
+carbon monoxide injury | /cases.html | /, /review.html
+carbon monoxide death | /wrongful-death.html | /cases.html
+carbon monoxide level | /symptoms.html | /facts.html
+carbon monoxide legal | /lawyers.html | /cases.html, /review.html
+carbon monoxide detector | /detectors.html | /advice.html
+carbon monoxide help | /review.html | /faq.html, /contact.html
+carbon monoxide home | /rented-homes.html | /advice.html
+carbon monoxide landlord | /rented-homes.html | /faq.html
+carbon monoxide at work | /workplace.html | /cases.html
+carbon monoxide blood work | /symptoms.html | /medical-professionals.html, /faq.html
+carbon monoxide fire department | /advice.html | /detectors.html
+carbon monoxide hvac | /appliances-generators.html | /rented-homes.html
+carbon monoxide ER | /symptoms.html | /advice.html, /facts.html
+hyperbaric | /symptoms.html | /medical-professionals.html
+carbon monoxide headache | /symptoms.html | /facts.html
+carbon monoxide doctor | /medical-professionals.html | /symptoms.html
+carbon monoxide compensation | /cases.html | /lawyers.html, /review.html
+carbon monoxide award | /cases.html | /lawyers.html
+carbon monoxide effects | /symptoms.html | /facts.html
+long term | /symptoms.html | /rented-homes.html
+carbon monoxide court | /lawyers.html | /wrongful-death.html, /cases.html
+oxygen | /symptoms.html | /facts.html, /medical-professionals.html

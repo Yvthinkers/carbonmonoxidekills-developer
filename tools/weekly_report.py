@@ -63,6 +63,17 @@ def main():
         b = f"{before[q]['position']:.0f}" if q in before else 'new'
         print(f"  {r['position']:5.1f}  ({b:>4})  {r['impressions']:4.0f} shown  {r['clicks']:2.0f} clicks  {q}")
 
+    prompts_file = Path(__file__).parent / 'search_prompts.txt'
+    if prompts_file.exists():
+        target_prompts = [line.split('|')[0].strip().lower() for line in prompts_file.read_text().splitlines() if line.strip() and not line.startswith('#')]
+        prompt_matches = sorted((r for q, r in now.items() if any(p in q.lower() for p in target_prompts)), key=lambda r: -r['impressions'])[:15]
+        if prompt_matches:
+            print('\nTarget Client Prompts (position now, before):')
+            for r in prompt_matches:
+                q = r['keys'][0]
+                b = f"{before[q]['position']:.0f}" if q in before else 'new'
+                print(f"  {r['position']:5.1f}  ({b:>4})  {r['impressions']:4.0f} shown  {r['clicks']:2.0f} clicks  {q}")
+
     pages = sorted(query(start, end, ['page']), key=lambda r: -r['impressions'])[:10]
     print('\nPages shown most:')
     for r in pages:
