@@ -120,7 +120,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
  try{navigator.sendBeacon('/call-click.php',new Blob([location.pathname],{type:'text/plain'}))}catch(err){}},{capture:true});
 /* GA4 click events (fire only when gtag exists; clicks themselves are never blocked or delayed) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
- const href=a.getAttribute('href')||'',label=(a.getAttribute('aria-label')||a.textContent).replace(/[→↗]/g,'').replace(/\s+/g,' ').trim().slice(0,100);
+ const href=a.getAttribute('href')||'',label=(a.getAttribute('aria-label')||a.innerText||a.textContent).replace(/[→↗]/g,'').replace(/\s+/g,' ').trim().slice(0,100);
  if(/^tel:/i.test(href))return track('phone_call_click',{link_text:label,transport_type:'beacon'});
  if(/(^|\/)review\.html(#|\?|$)/.test(href)||href==='#review')return track('inquiry_cta_click',{button_label:label,link_url:href,transport_type:'beacon'});
  if(/^https?:$/.test(a.protocol)&&a.hostname.replace(/^www\./,'')!==location.hostname.replace(/^www\./,''))track('outbound_link_click',{link_url:a.href,link_domain:a.hostname,link_text:label,transport_type:'beacon'})},{capture:true});
