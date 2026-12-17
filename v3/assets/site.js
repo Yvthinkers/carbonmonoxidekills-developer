@@ -2,6 +2,8 @@
 document.documentElement.classList.add('js');
 const STATES=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* GA4 events: a no-op unless gtag exists (production pages get it only once seo.GA4_MEASUREMENT_ID is set) */
+const track=(name,params)=>{try{if(typeof window.gtag==='function')window.gtag('event',name,Object.assign({page_path:location.pathname},params||{}))}catch(err){}};
 
 /* Header turns solid once the page scrolls */
 (()=>{const h=$('#hdr');if(!h)return;const f=()=>h.classList.toggle('solid',scrollY>40||h.dataset.solid==='1');addEventListener('scroll',f,{passive:true});f()})();
@@ -62,7 +64,8 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
   {k:'state',t:'Which state?',h:'Laws and time limits differ by state.',sel:1}];
  const bar=()=>`<div class="bar" aria-hidden="true">${S.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('')}</div>`;
  const draw=()=>{const s=S[i];
-  if(!s){f.innerHTML=`<p class="label ember">Free case review</p>${bar()}<h3>Thank you. Your review continues here.</h3><p class="hint">On the live site, the next questions cover symptoms, medical visits and evidence, then how to reach you. Rob’s team replies within one business day.</p><p class="warn" style="border-color:var(--ember);color:var(--text)">${[A.kind,A.where,A.state].filter(Boolean).join(' · ')}</p><div class="foot"><button type="button" class="back" id="rs">Start again</button></div>`;
+  if(!s){track('case_review_submit',{form_id:'eval',exposure_kind:A.kind,location_type:A.where,case_state:A.state});
+   f.innerHTML=`<p class="label ember">Free case review</p>${bar()}<h3>Thank you. Your review continues here.</h3><p class="hint">On the live site, the next questions cover symptoms, medical visits and evidence, then how to reach you. Rob’s team replies within one business day.</p><p class="warn" style="border-color:var(--ember);color:var(--text)">${[A.kind,A.where,A.state].filter(Boolean).join(' · ')}</p><div class="foot"><button type="button" class="back" id="rs">Start again</button></div>`;
    $('#rs').onclick=()=>{i=0;for(const k in A)delete A[k];draw()};return}
   if(s.k==='safe'&&A.safe==='yes'){f.innerHTML=`<p class="label ember">Free case review</p>${bar()}<h3 style="color:var(--danger)">Please get to fresh air and call 911 now.</h3><p class="warn">Take everyone outside and don’t go back in until the fire department says it is safe. Seek medical care even if you start to feel better. We’ll be here when you’re safe.</p><div class="foot"><button type="button" class="back" id="ok">I’m safe now — continue →</button></div>`;
    $('#ok').onclick=()=>{A.safe='no';i=1;draw()};return}
@@ -115,3 +118,12 @@ $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const done=()=>{b.t
 /* Phone buttons: count presses (call-click.php stores only the time and the page, nothing about the visitor) */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a||!navigator.sendBeacon)return;
  try{navigator.sendBeacon('/call-click.php',new Blob([location.pathname],{type:'text/plain'}))}catch(err){}},{capture:true});
+/* GA4 click events (fire only when gtag exists; clicks themselves are never blocked or delayed) */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+ const href=a.getAttribute('href')||'',label=(a.getAttribute('aria-label')||a.textContent).replace(/[→↗]/g,'').replace(/\s+/g,' ').trim().slice(0,100);
+ if(/^tel:/i.test(href))return track('phone_call_click',{link_text:label,transport_type:'beacon'});
+ if(/(^|\/)review\.html(#|\?|$)/.test(href)||href==='#review')return track('inquiry_cta_click',{button_label:label,link_url:href,transport_type:'beacon'});
+ if(/^https?:$/.test(a.protocol)&&a.hostname.replace(/^www\./,'')!==location.hostname.replace(/^www\./,''))track('outbound_link_click',{link_url:a.href,link_domain:a.hostname,link_text:label,transport_type:'beacon'})},{capture:true});
+/* GA4: case review form submitted (the real form posts to /case-review.php; counted once, only when the browser accepts it) */
+(()=>{const f=$('#case-form');if(!f)return;
+ f.addEventListener('submit',e=>{if(e.defaultPrevented||!f.checkValidity()||f.dataset.tracked)return;f.dataset.tracked='1';track('case_review_submit',{form_id:'case-form',transport_type:'beacon'})})})();

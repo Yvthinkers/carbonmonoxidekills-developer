@@ -138,7 +138,7 @@ def audit_live(build):
     titles, descs, canons = {}, {}, {}
     report = []
     for p in pages:
-        doc, name = p.read_text(), str(p.relative_to(build))
+        doc, name = p.read_text(), p.relative_to(build).as_posix()
         audit_forms(name, doc, build)
         if name in seo.NOINDEX_FILES:
             if 'content="noindex' not in doc:
